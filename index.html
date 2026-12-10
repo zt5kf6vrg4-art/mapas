@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Provincias">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6c4cf0">
+<title>Mapa de provincias</title>
+<style>
+:root{--bg:#f3f0ff;--card:#fff;--ink:#1d1b33;--mut:#6a6788;--acc:#6c4cf0;--ok:#22a861;--bad:#e5484d;--gold:#f5b301;--l:80%;--s:70%;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15131f;--card:#211e30;--ink:#f1eefc;--mut:#a29fc0;--acc:#9b85ff;--l:64%;--s:55%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15131f;--card:#211e30;--ink:#f1eefc;--mut:#a29fc0;--acc:#9b85ff;--l:64%;--s:55%;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.w{max-width:1100px;margin:0 auto;padding:12px 14px 24px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:18px;padding:10px 14px}
+.top h1{font-size:20px;margin:0;flex:1;min-width:150px}
+.pill{font-weight:700;font-size:15px;padding:6px 12px;border-radius:99px;background:var(--bg)}
+.lv{min-width:170px}.lv small{display:block;color:var(--mut);font-size:12px}
+.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+button.pill{border:0;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px}
+.ur{display:flex;gap:8px;align-items:center;margin:8px 0}.ur button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px;cursor:pointer}.ur .nm{flex:1;text-align:left;font-size:17px}.ur .nm.sel{background:var(--acc);color:#fff}.ur .dg{color:var(--bad)}
+.ad{display:flex;gap:8px;margin:14px 0}.ad input{font:inherit;font-size:17px;padding:11px 12px;border-radius:12px;border:2px solid var(--bg);background:var(--bg);color:var(--ink);min-width:0;flex:1;-webkit-user-select:text;user-select:text}
+#uov .m{max-height:88vh;overflow:auto}
+.lg{display:flex;background:var(--bg);border-radius:99px;padding:3px}.lg button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:99px;padding:8px 14px;background:none;color:var(--mut);min-height:40px}.lg button.on{background:var(--acc);color:#fff}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;align-items:center}
+.tabs button,.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:14px;padding:12px 16px;background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}
+.tabs button.on,.btn.p{background:var(--acc);color:#fff}
+select{font:inherit;font-size:16px;padding:11px 10px;border-radius:14px;border:0;background:var(--card);color:var(--ink);min-height:48px;margin-left:auto}
+.pr{background:var(--card);border-radius:18px;padding:12px 16px;min-height:58px;display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800}
+.pr span.c{margin-left:auto;font-size:14px;color:var(--mut);font-weight:700;white-space:nowrap}
+.pr small{font-size:15px;font-weight:600;color:var(--mut)}
+#map{display:block;width:100%;max-height:60vh;margin:10px auto}
+.t{cursor:pointer}
+.t rect{fill:hsl(var(--h) var(--s) var(--l));stroke:transparent;stroke-width:3;rx:9;transition:fill .2s,transform .2s}
+.t text{font-size:10.5px;font-weight:800;fill:#1b1a2e;text-anchor:middle;pointer-events:none}
+.t .d circle{fill:#1b1a2e;opacity:.18}.t .d circle.f{fill:#c98a00;opacity:1}
+.t .d{display:none}.ex .t .d{display:block}
+.nl .t text{opacity:0}
+.t.dim{opacity:.22;pointer-events:none}
+.t.sel rect{stroke:var(--acc)}
+.t.target rect{stroke:var(--acc);animation:pu .8s infinite alternate}
+.t.hc rect{stroke:var(--gold);stroke-width:3}
+.t.ok rect{fill:var(--ok)}.t.bad rect{fill:var(--bad)}.t.rv rect{fill:var(--gold)}
+.t.ok text,.t.rv text,.t.bad text{opacity:1;fill:#fff}
+@keyframes pu{from{stroke-width:2}to{stroke-width:6}}
+.r .t path{fill:hsl(var(--h) var(--s) var(--l));stroke:var(--card);stroke-width:1.3;stroke-linejoin:round;fill-rule:evenodd;transition:fill .2s}
+.r .t text{font-size:8px;font-weight:800}
+.r .t rect.hit{fill:transparent;stroke:none;animation:none}
+.r .t.sel path{filter:brightness(.78)}
+.r .t.target path{fill:var(--gold);animation:fl .8s infinite alternate}
+.r .t.hc path{fill:var(--gold);fill-opacity:.6}
+.r .t.ok path{fill:var(--ok);animation:none}.r .t.bad path{fill:var(--bad);animation:none}.r .t.rv path{fill:var(--gold);animation:none}
+@keyframes fl{to{fill-opacity:.5}}
+.sep{fill:none;stroke:var(--mut);stroke-dasharray:5 4;opacity:.6;pointer-events:none}
+.box{fill:none;stroke:var(--mut);stroke-dasharray:5 4;opacity:.5}.bl{font-size:9px;fill:var(--mut)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:6px 0}
+.opts:empty{display:none}
+.opts button{font:inherit;font-size:19px;font-weight:700;padding:14px;border:0;border-radius:16px;background:var(--card);color:var(--ink);min-height:56px}
+.opts button.ok{background:var(--ok);color:#fff}.opts button.bad{background:var(--bad);color:#fff}
+.med{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.med span{font-size:13px;font-weight:700;padding:6px 10px;border-radius:99px;background:var(--card);color:var(--mut);border:2px dashed var(--mut)}
+.med span.e{background:hsl(var(--h) var(--s) var(--l));color:#1b1a2e;border:2px solid transparent}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--mut);font-size:14px}
+.foot button{font:inherit;font-size:13px;background:none;border:0;color:var(--mut);text-decoration:underline;padding:8px}
+.ov{position:fixed;inset:0;background:rgba(10,8,25,.6);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.ov.on{display:flex}
+.ov div.m{background:var(--card);border-radius:24px;padding:26px 28px;text-align:center;max-width:430px;width:100%}
+.ov h2{margin:0 0 6px;font-size:26px}.ov .st{font-size:46px;letter-spacing:6px;color:var(--gold)}
+.ov p{margin:8px 0;font-size:17px}.ov .btn{margin:6px}
+.tt{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:800;padding:8px 18px;border-radius:99px;opacity:0;transition:opacity .2s;z-index:15;pointer-events:none}
+.tt.on{opacity:1}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:30;animation:fa 2.2s linear forwards;pointer-events:none}
+@keyframes fa{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="top">
+  <h1 id="h1">Mapa de provincias</h1>
+  <div class="lv"><b id="lvn">Nivel 1</b> <small id="lvt"></small><div class="bar"><i id="lvb"></i></div></div>
+  <div class="pill" id="pts">0 puntos</div>
+  <div class="pill" id="stk">Racha 0</div>
+  <button class="pill" id="usr"></button>
+  <div class="lg" id="lg"><button data-l="es">Castellano</button><button data-l="eu">Euskara</button></div>
+ </div>
+ <div class="tabs">
+  <button data-m="explore" class="on">Explorar</button>
+  <button data-m="find">¿Dónde está?</button>
+  <button data-m="name">¿Cómo se llama?</button>
+  <button data-m="com">Comunidades</button>
+  <button data-m="cap">Capitales</button>
+  <select id="scope" aria-label="Zona"></select>
+ </div>
+ <div class="pr" id="pr">Toca una provincia para conocerla</div>
+ <svg id="map" viewBox="0 0 720 600" class="ex" aria-label="Mapa de provincias de España"></svg>
+ <div class="opts" id="opts"></div>
+ <div class="med" id="med"></div>
+ <div class="foot"><span id="learn"></span><button id="rst">Borrar progreso</button></div>
+ <div class="foot"><span>Mapa: Highcharts Map Collection (Natural Earth)</span></div>
+</div>
+<div class="ov" id="ov"><div class="m"><div class="st" id="ost"></div><h2 id="oh"></h2><p id="op"></p><p id="ob"></p><button class="btn p" id="again">Otra ronda</button><button class="btn" id="back">Explorar</button></div></div>
+<div class="ov" id="uov"><div class="m"><h2 id="uh"></h2><div id="ul"></div><div class="ad"><input id="un" maxlength="16" autocomplete="off"><button class="btn p" id="ua"></button></div><button class="btn" id="uc"></button></div></div>
+<div class="tt" id="tt"></div>
+<script>window.Highcharts={maps:{}}</script>
+<script src="https://cdn.jsdelivr.net/npm/@highcharts/map-collection@2.3.3/countries/es/es-all.js"></script>
+<script>if(!Object.keys(Highcharts.maps).length)document.write('<script src="https://cdn.jsdelivr.net/npm/@highcharts/map-collection@2.3.1/countries/es/es-all.js"><\/script>')</script>
+<script>
+const CN=["Galicia","Asturias","Cantabria","País Vasco","Navarra","La Rioja","Aragón","Cataluña","Castilla y León","Madrid","Castilla-La Mancha","Extremadura","C. Valenciana","Murcia","Andalucía","Baleares","Canarias"];
+const P=[["A Coruña",0,0,0],["Lugo",0,1,0],["Pontevedra",0,0,1],["Ourense",0,1,1],["Asturias",1,2,0],["Cantabria",2,3,0],["Bizkaia",3,4,0],["Gipuzkoa",3,5,0],["Álava",3,5,1],["Navarra",4,6,0],["La Rioja",5,6,1],["Huesca",6,7,0],["Zaragoza",6,7,1],["Teruel",6,7,2],["Lleida",7,8,0],["Girona",7,9,0],["Tarragona",7,8,1],["Barcelona",7,9,1],["León",8,2,1],["Palencia",8,3,1],["Burgos",8,4,1],["Zamora",8,2,2],["Valladolid",8,3,2],["Segovia",8,4,2],["Soria",8,6,2],["Salamanca",8,2,3],["Ávila",8,3,3],["Madrid",9,4,3],["Guadalajara",10,5,2],["Cuenca",10,6,3],["Toledo",10,4,4],["Ciudad Real",10,5,4],["Albacete",10,6,4],["Cáceres",11,3,4],["Badajoz",11,3,5],["Castellón",12,8,2],["Valencia",12,7,3],["Alicante",12,7,4],["Murcia",13,7,5],["Huelva",14,2,6],["Sevilla",14,3,6],["Cádiz",14,3,7],["Córdoba",14,4,5],["Jaén",14,5,5],["Málaga",14,4,6],["Granada",14,5,6],["Almería",14,6,6],["Baleares",15,9,3],["Santa Cruz de Tenerife",16,0,8],["Las Palmas",16,1,8]];
+const TT=["Exploradora","Aventurera","Cartógrafa","Navegante","Exploradora experta","Maestra del mapa"];
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const CC=["Santiago de Compostela","Oviedo","Santander","Vitoria-Gasteiz","Pamplona","Logroño","Zaragoza","Barcelona","Valladolid","Madrid","Toledo","Mérida","Valencia","Murcia","Sevilla","Palma","Las Palmas y Santa Cruz de Tenerife"];
+const CAPP={"Álava":"Vitoria-Gasteiz","Bizkaia":"Bilbao","Gipuzkoa":"San Sebastián","Castellón":"Castellón de la Plana","Las Palmas":"Las Palmas de Gran Canaria","Baleares":"Palma","Asturias":"Oviedo","Cantabria":"Santander","Navarra":"Pamplona","La Rioja":"Logroño"};
+const DP=["Álava","Bizkaia","Gipuzkoa","Castellón","Las Palmas"];
+const capP=p=>CAPP[p[0]]||p[0];
+const EU={"Álava":"Araba","Navarra":"Nafarroa","La Rioja":"Errioxa","Aragón":"Aragoi","Cataluña":"Katalunia","Castilla y León":"Gaztela eta Leon","Madrid":"Madril","Castilla-La Mancha":"Gaztela-Mantxa","C. Valenciana":"Valentziako Erkidegoa","Murcia":"Murtzia","Andalucía":"Andaluzia","Baleares":"Balear Uharteak","Canarias":"Kanariak","Galicia":"Galizia","País Vasco":"Euskadi","Cantabria":"Kantabria","Barcelona":"Bartzelona","Valencia":"Valentzia","Alicante":"Alacant","Castellón":"Castelló","Palencia":"Palentzia","León":"Leon","Ávila":"Avila","Córdoba":"Kordoba","Málaga":"Malaga","Almería":"Almeria","Cádiz":"Cadiz","Pamplona":"Iruñea","Mérida":"Merida","Bilbao":"Bilbo","San Sebastián":"Donostia","Castellón de la Plana":"Castelló de la Plana","Las Palmas y Santa Cruz de Tenerife":"Las Palmas eta Santa Cruz de Tenerife"};
+let LG="es";
+const D={es:{title:"Mapa de provincias",explore:"Explorar",find:"¿Dónde está?",name:"¿Cómo se llama?",com:"Comunidades",cap:"Capitales",all:"Toda España",tap:"Toca una provincia para conocerla",lvl:"Nivel {0}",pts:"{0} puntos",stk:"Racha {0}",learn:"Provincias: {0} de 50 · Comunidades: {1} de 17 · Capitales: {2} de 17",rst:"Borrar progreso",rst2:"¿Seguro? Toca otra vez",again:"Otra ronda",q1:"¿Dónde está {0}?",q2:"¿Cómo se llama esta provincia?",qa:"¿En qué comunidad está {0}?",qb:"Toca una provincia de {0}",qc:"¿Cuál es la capital de {0}?",qd:"¿Cuál es la capital de la provincia de {0}?",n:"{0} de {1}",plus:"+{0} puntos",hint:"Casi. Pista: está en {0}",was:"Era {0}",retry:"Casi. Prueba otra vez",look:"Mira dónde está",info:"Comunidad: {0} · Capital: {1}{2} · Dominio: {3} de 3",ccap:" · Capital de la comunidad: {0}",g3:"¡Fantástico!",g2:"¡Muy bien!",g1:"¡Buen intento!",res:"{0} aciertos de {1} · {2} puntos",medal:"Nueva medalla: {0}",more:"Cuantas más rondas, más provincias dominas.",tt:["Exploradora","Aventurera","Cartógrafa","Navegante","Exploradora experta","Maestra del mapa"],player:"Jugador",users:"¿Quién juega?",add:"Añadir",close:"Cerrar",nph:"Nombre",reset:"Reiniciar",sure:"¿Seguro?",del:"Borrar"},eu:{title:"Probintzien mapa",explore:"Arakatu",find:"Non dago?",name:"Nola deitzen da?",com:"Erkidegoak",cap:"Hiriburuak",all:"Espainia osoa",tap:"Ukitu probintzia bat ezagutzeko",lvl:"{0}. maila",pts:"{0} puntu",stk:"Segida {0}",learn:"Probintziak: {0} / 50 · Erkidegoak: {1} / 17 · Hiriburuak: {2} / 17",rst:"Aurrerapena ezabatu",rst2:"Ziur? Ukitu berriro",again:"Beste erronda bat",q1:"Non dago {0}?",q2:"Nola deitzen da probintzia hau?",qa:"Zein erkidegotan dago {0}?",qb:"Ukitu {0} erkidegoko probintzia bat",qc:"Zein da {0} erkidegoko hiriburua?",qd:"Zein da {0} probintziako hiriburua?",n:"{0} / {1}",plus:"+{0} puntu",hint:"Ia! Pista: {0} erkidegoan dago",was:"Hau zen: {0}",retry:"Ia! Saiatu berriro",look:"Begira non dagoen",info:"Erkidegoa: {0} · Hiriburua: {1}{2} · Maila: {3} / 3",ccap:" · Erkidegoaren hiriburua: {0}",g3:"Bikain!",g2:"Oso ondo!",g1:"Saiakera ona!",res:"Asmatuak: {0} / {1} · {2} puntu",medal:"Domina berria: {0}",more:"Zenbat eta erronda gehiago, orduan eta probintzia gehiago ezagutuko dituzu.",tt:["Esploratzailea","Abenturazalea","Kartografoa","Nabigatzailea","Esploratzaile aditua","Mapako maistra"],player:"Jokalaria",users:"Nor ari da jolasten?",add:"Gehitu",close:"Itxi",nph:"Izena",reset:"Berrezarri",sure:"Ziur?",del:"Ezabatu"}};
+const t=(k,...a)=>(D[LG][k]||k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const tr=s=>LG=="eu"&&EU[s]?EU[s]:s;
+function setLang(l,first){
+ DB.lang=l;save();LG=l;document.documentElement.lang=l;document.title=t("title");
+ document.querySelectorAll(".tabs button").forEach(b=>b.textContent=t(b.dataset.m));
+ document.querySelectorAll("#lg button").forEach(b=>b.classList.toggle("on",b.dataset.l==l));
+ $("h1").textContent=t("title");$("again").textContent=t("again");$("back").textContent=t("explore");$("rst").textContent=t("rst");
+ const v=$("scope").value;
+ $("scope").innerHTML="<option value=''>"+t("all")+"</option>"+CN.map((n,i)=>"<option value='"+i+"'>"+tr(n)+"</option>").join("");$("scope").value=v||"";
+ $("map").setAttribute("aria-label",t("title"));drawUser();userUI();
+ build();head();scopeUI();
+ setMode(first?"explore":mode);
+}
+let DB={users:[],cur:null,lang:"es"};
+try{const o=JSON.parse(localStorage.getItem("prov2")||"null");if(o&&o.users){DB=o}else{const a=JSON.parse(localStorage.getItem("prov1")||"null");if(a){DB.users.push({id:1,name:"",pts:a.pts||0,m:a.m||{}});DB.lang=a.lang||"es"}}}catch(e){}
+if(!DB.users.length)DB.users.push({id:1,name:"",pts:0,m:{}});
+if(!DB.users.some(u=>u.id==DB.cur))DB.cur=DB.users[0].id;
+let S=DB.users.find(u=>u.id==DB.cur);
+
+const save=()=>{try{localStorage.setItem("prov2",JSON.stringify(DB))}catch(e){}};
+let mode="explore",q=[],qi=0,score=0,right=0,streak=0,tries=0,lock=false,cur=null,b0=[],sel=null,tm=0;
+const T={},hue=i=>(i*47)%360,mv=p=>S.m[p[0]]||0;
+function el(n,a,par){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(par)par.appendChild(e);return e}
+const KEY={"es-c":"A Coruña","es-lu":"Lugo","es-or":"Ourense","es-po":"Pontevedra","es-o":"Asturias","es-s":"Cantabria","es-bi":"Bizkaia","es-ss":"Gipuzkoa","es-vi":"Álava","es-na":"Navarra","es-lo":"La Rioja","es-hu":"Huesca","es-z":"Zaragoza","es-te":"Teruel","es-l":"Lleida","es-gi":"Girona","es-t":"Tarragona","es-b":"Barcelona","es-le":"León","es-p":"Palencia","es-bu":"Burgos","es-za":"Zamora","es-va":"Valladolid","es-sg":"Segovia","es-so":"Soria","es-sa":"Salamanca","es-av":"Ávila","es-m":"Madrid","es-gu":"Guadalajara","es-cu":"Cuenca","es-to":"Toledo","es-cr":"Ciudad Real","es-ab":"Albacete","es-cc":"Cáceres","es-ba":"Badajoz","es-cs":"Castellón","es-v":"Valencia","es-a":"Alicante","es-mu":"Murcia","es-h":"Huelva","es-se":"Sevilla","es-ca":"Cádiz","es-co":"Córdoba","es-j":"Jaén","es-ma":"Málaga","es-gr":"Granada","es-al":"Almería","es-pm":"Baleares","es-tf":"Santa Cruz de Tenerife","es-gc":"Las Palmas"};
+let R=false;
+function buildReal(){
+ try{
+  const M=window.Highcharts&&Highcharts.maps||{},m=M["countries/es/es-all"]||M[Object.keys(M)[0]];
+  if(!m||m.type!="FeatureCollection")return false;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const F=[],L=[];
+  const eat=a=>{if(typeof a[0]=="number"){x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])}else a.forEach(eat)};
+  m.features.forEach(f=>{const g=f.geometry,k=f.properties&&f.properties["hc-key"];
+   if(g.type=="LineString"){L.push(g.coordinates);eat(g.coordinates)}
+   else if(KEY[k]){const q=g.type=="Polygon"?[g.coordinates]:g.coordinates;F.push([KEY[k],q]);eat(q)}});
+  if(F.length!=50)return false;
+  const sc=780/(x1-x0),H=(y1-y0)*sc+20,X=x=>((x-x0)*sc+10).toFixed(1),Y=y=>((y1-y)*sc+10).toFixed(1);
+  const svg=$("map");svg.innerHTML="";svg.setAttribute("viewBox","0 0 800 "+H.toFixed(0));
+  F.forEach(([n,polys])=>{
+   const p=P.find(q=>q[0]==n);let d="",best=null,ba=-1,gx0=1e9,gx1=-1e9,gy0=1e9,gy1=-1e9;
+   polys.forEach(poly=>{
+    poly.forEach(r=>{d+="M"+r.map(c=>X(c[0])+","+Y(c[1])).join("L")+"Z"});
+    const r=poly[0],xs=r.map(c=>+X(c[0])),ys=r.map(c=>+Y(c[1])),a0=Math.min(...xs),a1=Math.max(...xs),b0=Math.min(...ys),b1=Math.max(...ys),ar=(a1-a0)*(b1-b0);
+    gx0=Math.min(gx0,a0);gx1=Math.max(gx1,a1);gy0=Math.min(gy0,b0);gy1=Math.max(gy1,b1);
+    if(ar>ba){ba=ar;best=[(a0+a1)/2,(b0+b1)/2]}});
+   const g=el("g",{class:"t",style:"--h:"+hue(p[1])},svg);
+   if(p[1]>=15)el("rect",{x:gx0-4,y:gy0-4,width:gx1-gx0+8,height:gy1-gy0+8,class:"hit"},g);
+   el("path",{d:d},g);
+   const Ls=lines(tr(n)),ax=best[0],ay=best[1];
+   Ls.forEach((s2,i)=>{el("text",{x:ax,y:ay-(Ls.length-1)*4.5+i*9+2},g).textContent=s2});
+   const dg=el("g",{class:"d"},g);
+   for(let k=0;k<3;k++)el("circle",{cx:ax-5+k*5,cy:ay+Ls.length*4.5+5,r:1.8,class:"c"+k},dg);
+   g.onclick=()=>tap(p);T[n]={g:g,p:p};
+  });
+  L.forEach(c=>el("path",{d:"M"+c.map(q=>X(q[0])+","+Y(q[1])).join("L"),class:"sep"},svg));
+  R=true;svg.setAttribute("class","ex r");return true;
+ }catch(e){
+  const svg=$("map");svg.innerHTML="";svg.setAttribute("viewBox","0 0 720 600");Object.keys(T).forEach(k=>delete T[k]);return false;
+ }
+}
+function lines(n){if(n.length<=10)return[n];let b=-1,d=99;for(let i=0;i<n.length;i++)if(n[i]==" "&&Math.abs(i-n.length/2)<d){d=Math.abs(i-n.length/2);b=i}return[n.slice(0,b),n.slice(b+1)]}
+function build(){
+ $("map").innerHTML="";Object.keys(T).forEach(k=>delete T[k]);
+ if(buildReal())return;
+ buildTiles();
+}
+function buildTiles(){
+ const svg=$("map");
+ el("rect",{x:-4,y:8*66-8,width:2*72+4,height:74,rx:12,class:"box"},svg);
+ el("text",{x:2,y:8*66-12,class:"bl"},svg).textContent="Islas Canarias";
+ P.forEach(p=>{
+  const g=el("g",{class:"t",style:"--h:"+hue(p[1])},svg),x=p[2]*72,y=p[3]*66;
+  el("rect",{x,y,width:68,height:62},g);
+  const L=lines(tr(p[0])),y0=y+(L.length>1?24:30);
+  L.forEach((s,i)=>{el("text",{x:x+34,y:y0+i*12},g).textContent=s});
+  const d=el("g",{class:"d"},g);
+  for(let k=0;k<3;k++)el("circle",{cx:x+24+k*10,cy:y+54,r:3.2,class:"c"+k},d);
+  g.onclick=()=>tap(p);T[p[0]]={g,p};
+ });
+}
+function pool(){const v=$("scope").value;return v===""?P:P.filter(p=>p[1]==+v)}
+function head(){
+ const l=Math.floor(S.pts/150);
+ $("lvn").textContent=t("lvl",l+1);$("lvt").textContent=D[LG].tt[Math.min(l,5)];
+ $("lvb").style.width=(S.pts%150)/1.5+"%";
+ $("pts").textContent=t("pts",S.pts);$("stk").textContent=t("stk",streak);
+ $("learn").textContent=t("learn",P.filter(p=>mv(p)>=2).length,CN.filter(n=>(S.m["c:"+n]||0)>=2).length,CN.filter(n=>(S.m["k:"+n]||0)>=2).length);
+ P.forEach(p=>{const m=mv(p);for(let k=0;k<3;k++)T[p[0]].g.querySelector(".c"+k).setAttribute("class","c"+k+(m>k?" f":""))});
+ medals();
+}
+const done=i=>P.filter(p=>p[1]==i).every(p=>mv(p)>=2);
+function medals(){
+ $("med").innerHTML="";
+ CN.forEach((n,i)=>{const s=document.createElement("span");s.style.setProperty("--h",hue(i));s.textContent=(done(i)?"✓ ":"")+tr(n);if(done(i))s.className="e";$("med").appendChild(s)});
+}
+function scopeUI(){const ids=pool().map(p=>p[0]);P.forEach(p=>T[p[0]].g.classList.toggle("dim",!ids.includes(p[0])))}
+function clear(){P.forEach(p=>T[p[0]].g.classList.remove("ok","bad","rv","target","hc","sel"));$("opts").innerHTML=""}
+function toast(s,c){const t=$("tt");t.textContent=s;t.style.background=c||"var(--ok)";t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),900)}
+function setMode(m){
+ mode=m;clear();document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));
+ $("map").setAttribute("class",(m=="explore"?"ex":"nl")+(R?" r":""));$("ov").classList.remove("on");streak=0;head();scopeUI();
+ if(m=="explore"){$("pr").innerHTML=t("tap");sel=null}else round();
+}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+function round(){
+ if(mode=="com"||mode=="cap"){q=buildX();qi=0;score=0;right=0;b0=CN.map((n,i)=>i).filter(done);return next()}
+ const pl=shuffle(pool());pl.sort((a,b)=>mv(a)-mv(b));
+ q=shuffle(pl.slice(0,10));qi=0;score=0;right=0;b0=CN.map((n,i)=>i).filter(done);next();
+}
+function next(){
+ if(qi>=q.length)return end();
+ if(mode=="com"||mode=="cap")return nextX();
+ cur=q[qi];tries=0;lock=false;clear();
+ const c=t("n",qi+1,q.length);
+ if(mode=="find"){$("pr").innerHTML=t("q1",tr(cur[0]))+"<span class='c'>"+c+"</span>"}
+ else{
+  T[cur[0]].g.classList.add("target");
+  $("pr").innerHTML=t("q2")+"<span class='c'>"+c+"</span>";
+  let d=shuffle(pool().filter(p=>p!==cur&&p[1]==cur[1])).concat(shuffle(P.filter(p=>p!==cur&&p[1]!=cur[1])));
+  shuffle([cur].concat(d.slice(0,3))).forEach(p=>{const b=document.createElement("button");b.textContent=tr(p[0]);b.onclick=()=>pick(b,p);$("opts").appendChild(b)});
+ }
+}
+function good(p){streak++;const g=(tries?5:10)+Math.min(streak-1,5)*2;S.pts+=g;score+=g;right++;S.m[p[0]]=Math.min(3,mv(p)+(tries?0:1));save();head();toast(t("plus",g))}
+function bad(p){streak=0;S.m[p[0]]=Math.max(0,mv(p)-1);save();head()}
+function adv(){qi++;next()}
+function tap(p){
+ if(mode=="explore"){
+  sel&&T[sel[0]].g.classList.remove("sel");sel=p;T[p[0]].g.classList.add("sel");
+  const m=mv(p);const cc=CC[p[1]],cp=capP(p),alt=LG=="es"&&p[0]=="Bizkaia"?" (Vizcaya)":LG=="es"&&p[0]=="Gipuzkoa"?" (Guipúzcoa)":"";$("pr").innerHTML=tr(p[0])+alt+" <small>"+t("info",tr(CN[p[1]]),tr(cp),cc!=cp?t("ccap",tr(cc)):"",m)+"</small>";return}
+ if(mode=="com"&&cur&&cur.t=="b"){tapB(p);return}
+ if(mode!="find"||lock)return;
+ const g=T[p[0]].g;
+ if(p===cur){lock=true;good(p);g.classList.add("ok");setTimeout(adv,800)}
+ else if(!tries){tries=1;bad(p);g.classList.add("bad");setTimeout(()=>g.classList.remove("bad"),600);
+  P.filter(x=>x[1]==cur[1]).forEach(x=>T[x[0]].g.classList.add("hc"));toast(t("hint",tr(CN[cur[1]])),"var(--bad)")}
+ else{lock=true;bad(cur);g.classList.add("bad");T[cur[0]].g.classList.add("rv");toast(t("was",tr(cur[0])),"var(--bad)");setTimeout(adv,1700)}
+}
+function buildX(){
+ const pl=pool(),cs=[...new Set(pl.map(p=>p[1]))],L=[];
+ if(mode=="com"){
+  cs.forEach(i=>L.push({t:"b",c:i,key:"c:"+CN[i],q:t("qb",tr(CN[i]))}));
+  pl.forEach(p=>L.push({t:"a",p,key:"c:"+CN[p[1]],q:t("qa",tr(p[0])),ans:CN[p[1]],o:CN}));
+ }else{
+  cs.forEach(i=>L.push({t:"c",c:i,key:"k:"+CN[i],q:t("qc",tr(CN[i])),ans:CC[i],o:CC}));
+  pl.filter(p=>DP.includes(p[0])).forEach(p=>L.push({t:"d",p,key:"k:"+p[0],q:t("qd",tr(p[0])),ans:capP(p),o:P.map(capP)}));
+ }
+ return shuffle(shuffle(L).sort((a,b)=>mv([a.key])-mv([b.key])).slice(0,10));
+}
+function nextX(){
+ cur=q[qi];tries=0;lock=false;clear();
+ const tl=cur.t=="c"?P.filter(x=>x[1]==cur.c):cur.p?[cur.p]:[];
+ tl.forEach(x=>T[x[0]].g.classList.add("target"));
+ $("pr").innerHTML=cur.q+" <span class='c'>"+t("n",qi+1,q.length)+"</span>";
+ if(cur.o){const d=shuffle([...new Set(cur.o)].filter(s=>s!=cur.ans)).slice(0,3);shuffle([cur.ans].concat(d)).forEach(s=>{const b=document.createElement("button");b.textContent=tr(s);b.onclick=()=>pickX(b,s);$("opts").appendChild(b)})}
+}
+function pickX(b,s){
+ if(lock)return;lock=true;
+ const tl=cur.t=="c"?P.filter(x=>x[1]==cur.c):[cur.p];
+ if(s==cur.ans){b.classList.add("ok");good([cur.key]);tl.forEach(x=>T[x[0]].g.classList.add("ok"));setTimeout(adv,800)}
+ else{b.classList.add("bad");bad([cur.key]);tl.forEach(x=>T[x[0]].g.classList.add("rv"));toast(t("was",tr(cur.ans)),"var(--bad)");[...$("opts").children].forEach(x=>{if(x.textContent==tr(cur.ans))x.classList.add("ok")});setTimeout(adv,1900)}
+}
+function tapB(p){
+ if(lock)return;const g=T[p[0]].g,cs=P.filter(x=>x[1]==cur.c);
+ if(p[1]==cur.c){lock=true;good([cur.key]);cs.forEach(x=>T[x[0]].g.classList.add("ok"));setTimeout(adv,900)}
+ else if(!tries){tries=1;bad([cur.key]);g.classList.add("bad");setTimeout(()=>g.classList.remove("bad"),600);toast(t("retry"),"var(--bad)")}
+ else{lock=true;bad([cur.key]);cs.forEach(x=>T[x[0]].g.classList.add("rv"));toast(t("look"),"var(--bad)");setTimeout(adv,1900)}
+}
+function pick(b,p){
+ if(lock)return;lock=true;
+ if(p===cur){b.classList.add("ok");good(cur);T[cur[0]].g.classList.add("ok");setTimeout(adv,800)}
+ else{b.classList.add("bad");bad(cur);T[cur[0]].g.classList.add("rv");toast(t("was",tr(cur[0])),"var(--bad)");
+  [...$("opts").children].forEach(x=>{if(x.textContent==tr(cur[0]))x.classList.add("ok")});setTimeout(adv,1700)}
+}
+function end(){
+ clear();const n=q.length,s=right>=n*.9?3:right>=n*.6?2:1;
+ $("ost").textContent="★".repeat(s)+"☆".repeat(3-s);
+ $("oh").textContent=t(s==3?"g3":s==2?"g2":"g1");
+ $("op").textContent=t("res",right,n,score);
+ const nb=CN.map((x,i)=>i).filter(i=>done(i)&&!b0.includes(i));
+ $("ob").textContent=nb.length?t("medal",nb.map(i=>tr(CN[i])).join(", ")):t("more");
+ $("ov").classList.add("on");
+ if(right>=n*.8)for(let i=0;i<50;i++){const c=document.createElement("i");c.className="cf";c.style.left=Math.random()*100+"vw";c.style.background="hsl("+Math.random()*360+" 80% 60%)";c.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
+}
+const uname=u=>u.name||t("player")+" "+(DB.users.indexOf(u)+1);
+function drawUser(){$("usr").textContent=uname(S)}
+function two(b,k,fn){if(b.dataset.s){fn();return}b.dataset.s="1";b.textContent=t("sure");setTimeout(()=>{b.dataset.s="";b.textContent=t(k)},2500)}
+function useUser(u){S=u;DB.cur=u.id;save();drawUser();head();setMode("explore")}
+function userUI(){
+ $("uh").textContent=t("users");$("ua").textContent=t("add");$("uc").textContent=t("close");$("un").placeholder=t("nph");
+ const l=$("ul");l.innerHTML="";
+ DB.users.forEach(u=>{
+  const r=document.createElement("div");r.className="ur";
+  const b=document.createElement("button");b.className="nm"+(u===S?" sel":"");b.textContent=uname(u)+" · "+t("pts",u.pts);
+  b.onclick=()=>{useUser(u);$("uov").classList.remove("on");userUI()};
+  const rs=document.createElement("button");rs.textContent=t("reset");
+  rs.onclick=()=>two(rs,"reset",()=>{u.pts=0;u.m={};save();if(u===S){head();setMode("explore")}userUI()});
+  r.append(b,rs);
+  if(DB.users.length>1){const d=document.createElement("button");d.className="dg";d.textContent=t("del");
+   d.onclick=()=>two(d,"del",()=>{DB.users=DB.users.filter(x=>x!==u);if(u===S){useUser(DB.users[0])}else save();drawUser();userUI()});r.append(d)}
+  l.appendChild(r);
+ });
+}
+$("usr").onclick=()=>{userUI();$("uov").classList.add("on")};
+$("uc").onclick=()=>$("uov").classList.remove("on");
+$("ua").onclick=()=>{const u={id:Math.max(...DB.users.map(x=>x.id))+1,name:$("un").value.trim(),pts:0,m:{}};DB.users.push(u);$("un").value="";useUser(u);$("uov").classList.remove("on");userUI()};
+let rt=0;
+$("rst").onclick=()=>{if(rt){S.pts=0;S.m={};save();rt=0;$("rst").textContent=t("rst");head()}else{rt=1;$("rst").textContent=t("rst2");setTimeout(()=>{rt=0;$("rst").textContent=t("rst")},3000)}};
+$("again").onclick=()=>{$("ov").classList.remove("on");round()};
+$("back").onclick=()=>setMode("explore");
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$("scope").onchange=()=>setMode(mode);
+document.querySelectorAll("#lg button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+setLang(DB.lang=="eu"?"eu":"es",true);
+try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,"#6c4cf0");g.addColorStop(1,"#f5668a");x.fillStyle=g;x.fillRect(0,0,180,180);x.font="100px serif";x.textAlign="center";x.fillText("🗺️",90,125);$("ic").href=c.toDataURL("image/png")}catch(e){}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+</body>
+</html>
